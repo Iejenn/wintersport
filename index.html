@@ -2,7 +2,7 @@
 <html lang="nl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Wintersport aftellen</title>
-<meta name="claude:search" content="Dutch ski trip countdown for two friends. Counts the nights until departure while a skier descends an illustrated mountain, gives one shared dare per day, has a small slalom ski game with a new track every day, and a packing checklist. Cobalt sky, white snow and red accents, like a ski poster.">
+<meta name="claude:search" content="Dutch ski trip countdown for two friends. Counts the nights until departure while a skier descends an illustrated mountain, gives one shared dare per day, has a live weather and snow depth for the Zillertal, a small slalom ski game with a new track every day, and a packing checklist. Cobalt sky, white snow and red accents, like a ski poster.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;600&display=swap">
 <style>
 :root{color-scheme:light dark;--snow:light-dark(#fff,#12204a);--ink:light-dark(#0d1b4c,#f2f5ff);--sky1:light-dark(#1446c8,#070f33);--sky2:light-dark(#3fa9f5,#2a4bb0);--deep:light-dark(#0d1b4c,#070f33);--red:#e5281b;--line:light-dark(#0d1b4c33,#ffffff40);
@@ -31,6 +31,20 @@ input:not([type=checkbox]){width:100%;height:46px;font-size:17px;padding:0 12px;
 #top p{margin:8px auto 14px}#top .row{justify-content:center}
 .fl{position:absolute;top:-10px;border-radius:50%;background:#fff;opacity:.8;animation:f linear infinite}
 @keyframes f{to{transform:translate(40px,900px)}}
+
+#wx .in{display:grid;gap:26px}
+#depths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,3vw,32px)}
+#depths button{display:grid;gap:4px;align-content:end;text-align:left;padding:0 0 12px;background:none;color:var(--ink);border-radius:0;border-bottom:5px solid var(--line);font-weight:400}
+#depths button[aria-pressed=true]{border-color:var(--red)}
+#depths i{display:block;border-radius:10px 10px 0 0;background:linear-gradient(var(--far),var(--sky2))}
+#depths b{font:800 clamp(34px,6vw,60px)/1 "Barlow Condensed",sans-serif}#depths strong{font-weight:600}
+#days{display:flex;overflow-x:auto;list-style:none;margin:0;padding:0 0 10px}
+#days li{flex:1 0 96px;padding:10px 6px;text-align:center;display:grid;gap:3px;align-content:start;font-size:15px;border-radius:8px}
+#days li.trip{background:var(--red);color:#fff}
+#days b{font:700 25px/1.1 "Barlow Condensed",sans-serif}
+#days .s{height:64px;display:flex;flex-direction:column;justify-content:end;align-items:center;font-weight:600}
+#days .s i{width:34px;border-radius:5px 5px 0 0;background:var(--sky2)}#days .trip .s i{background:#fff}
+#wx small{font-size:14px}#wx a{color:inherit}
 
 #dare{background:var(--red);color:#fff}#dare .in{display:grid;gap:18px}
 #dare .big{font-size:clamp(38px,6.6vw,72px);max-width:19ch;text-wrap:balance}
@@ -91,6 +105,13 @@ dialog::backdrop{background:#070f33b0}dialog form{display:grid;gap:14px}dialog l
  </svg>
 </section>
 
+<section id="wx" class="band"><div class="in">
+ <div><h2 id="wh">Sneeuw in het Zillertal</h2><p id="wp">Weerbericht ophalen…</p></div>
+ <button id="retry" hidden>Probeer opnieuw</button>
+ <div id="depths"></div><div><p id="dlabel"></p><ul id="days" tabindex="0" aria-label="Weer per dag"></ul></div>
+ <small>Sneeuwhoogtes zijn berekend door een weermodel, niet gemeten op de piste. Weer: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). <span id="wt"></span></small>
+</div></section>
+
 <section id="dare" class="band"><div class="in">
  <p>Opdracht van vandaag, voor jullie allebei dezelfde</p>
  <h2 class="big" id="dtext"></h2>
@@ -116,12 +137,13 @@ dialog::backdrop{background:#070f33b0}dialog form{display:grid;gap:14px}dialog l
 <dialog id="dlg" aria-labelledby="dh"><form method="dialog"><h2 id="dh">Jullie reis</h2>
  <label>Waarheen<input id="place" maxlength="40" placeholder="Bijv. Gerlos"></label>
  <label>Vertrekdatum<input id="date" type="date"></label>
+ <label>Laatste dag<input id="back" type="date"></label>
  <label>Naam van je maatje<input id="mate" maxlength="30"></label>
  <button>Klaar</button></form></dialog>
 
 <script>{
-// Vaste gegevens van de reis: vul dit in, dan ziet je maatje meteen hetzelfde.
-const TRIP={place:'',date:'2027-01-30',mate:'',example:true};
+// Voorbeeldreis. De echte datums staan bewust niet hier (openbare code), maar in de gedeelde link.
+const TRIP={place:'Ramsau im Zillertal',back:'',date:'2027-01-30',mate:'',example:true};
 
 const $=i=>document.getElementById(i);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('ws-'+k))??d}catch{return d}};
@@ -140,29 +162,33 @@ async function copy(btn,text){
 
 // ---- Aftellen
 let trip={...TRIP,...load('trip',{})};
-// Een gedeelde link (?datum=2027-01-30&naar=Gerlos) stelt de reis in bij je maatje
+const isDate=t=>/^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(t);
+// Een gedeelde link (?datum=2027-01-30&tot=2027-02-03&naar=Gerlos) stelt de reis in bij je maatje
 const q=new URLSearchParams(location.search),qd=q.get('datum')||'';
-if(/^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(qd)){
-  trip={...trip,date:qd,place:(q.get('naar')||'').slice(0,40),example:false};save('trip',trip);
+if(isDate(qd)){
+  const qt=q.get('tot')||'';
+  trip={...trip,date:qd,back:isDate(qt)&&qt>=qd?qt:'',place:(q.get('naar')||'').slice(0,40),example:false};save('trip',trip);
   try{history.replaceState(null,'',location.pathname)}catch{}
 }
-const link=()=>/^http/.test(location.protocol)?'\n'+location.origin+location.pathname+(trip.example?'':'?'+new URLSearchParams({datum:trip.date,naar:trip.place})):'';
+const link=()=>/^http/.test(location.protocol)?'\n'+location.origin+location.pathname+(trip.example?'':'?'+new URLSearchParams({datum:trip.date,...(trip.back&&{tot:trip.back}),naar:trip.place})):'';
+// Aantal reisdagen; zonder (geldige) einddatum telt alleen de vertrekdag
+const len=()=>trip.back>=trip.date?num(parse(trip.back))-num(parse(trip.date))+1:1;
 const left=()=>num(parse(trip.date))-today();
 function hero(){
   const d=left(),n=$('n');
   n.className=d>0?'big':'big word';
   $('pre').textContent=d>0?'Nog':'';
-  n.textContent=d>0?d:d===0?'Vandaag!':'Weg!';
-  $('post').textContent=d>1?'nachten slapen':d===1?'nacht slapen':d===0?'De bergen wachten':'Geniet ervan, of stel de volgende reis in';
-  $('when').textContent=(trip.example?'Voorbeelddatum: ':'')+nice(parse(trip.date))+(trip.place?' naar '+trip.place:'')+(trip.mate?' met '+trip.mate:'');
+  n.textContent=d>0?d:d===0?'Vandaag!':-d<len()?`Dag ${1-d}`:'Voorbij';
+  $('post').textContent=d>1?'nachten slapen':d===1?'nacht slapen':d===0?'De bergen wachten':-d<len()?`van ${len()}`:'Stel de volgende reis in';
+  $('when').textContent=(trip.example?'Voorbeelddatum: ':'')+nice(parse(trip.date))+(len()>1?' t/m '+nice(parse(trip.back)):'')+(trip.place?' naar '+trip.place:'')+(trip.mate?' met '+trip.mate:'');
   // De skiër start 45 dagen vooraf op de top
   const t=$('track'),L=t.getTotalLength(),p=t.getPointAtLength(L*Math.min(1,Math.max(.04,1-d/45))*.97);
   $('skier').setAttribute('transform',`translate(${p.x} ${p.y})`);
 }
-$('edit').onclick=()=>{for(const k of['place','date','mate'])$(k).value=trip[k];$('dlg').showModal()};
-for(const k of['place','date','mate'])$(k).oninput=e=>{
-  if(k==='date'){if(!/^20\d\d-/.test(e.target.value))return;trip.example=false}
-  trip[k]=e.target.value;save('trip',trip);hero()};
+$('edit').onclick=()=>{for(const k of['place','date','back','mate'])$(k).value=trip[k];$('dlg').showModal()};
+for(const k of['place','date','back','mate'])$(k).oninput=e=>{
+  if(k==='date'){if(!isDate(e.target.value))return;trip.example=false}
+  trip[k]=e.target.value;save('trip',trip);hero();drawWx()};
 $('hype').onclick=e=>{const d=left(),w=trip.place?' naar '+trip.place:' de sneeuw in';
   copy(e.currentTarget,(trip.mate?trip.mate+', ':'')+(d>0?`nog ${d} ${d>1?'nachten':'nacht'} en dan gaan we${w}! ⛷️`:`we gaan${w}! ⛷️`)+`\nOpdracht van vandaag: ${dare()}`+link())};
 $('trees').innerHTML=[[60,500,1.5],[130,525,1.9],[215,490,1.2],[330,515,1.5],[395,535,1.8],[610,540,1.6],[880,515,1.4],[950,540,1.9],[1040,500,1.3],[1130,530,1.8]]
@@ -171,8 +197,54 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)for(let i=0;i<26;i++){
   const s=document.createElement('i');s.className='fl';const r=2+i%4*1.5;
   s.style.cssText=`left:${(i*37)%100}%;width:${r}px;height:${r}px;animation-duration:${9+i%7*2}s;animation-delay:-${i*1.7}s`;$('hero').prepend(s)}
 
+// ---- Weer en sneeuw via Open-Meteo (gratis, zonder sleutel)
+const SPOTS=[['Ramsau','dal, 600 m',47.203,11.874,600],['Penken','Mayrhofen, 2000 m',47.166,11.806,2000],['Hintertux','gletsjer, 3250 m',47.062,11.680,3250]];
+const col=i=>SPOTS.map(p=>p[i]).join(',');
+const WX='https://api.open-meteo.com/v1/forecast?latitude='+col(2)+'&longitude='+col(3)+'&elevation='+col(4)+
+  '&current=temperature_2m,snow_depth&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum&timezone=Europe%2FVienna&forecast_days=16';
+const sky=c=>c==null?'':c<1?'Zon':c<3?'Halfbewolkt':c<4?'Bewolkt':c<50?'Mist':c<70?'Regen':c<80?'Sneeuw':c<83?'Regenbuien':c<90?'Sneeuwbuien':'Onweer';
+const deg=v=>v==null?'–':(Math.round(v)||0)+'°',cm=v=>v>0&&v<1?'<1':Math.round(v||0);
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+let wx=load('wx',null),spot=1,busy=false;
+function drawWx(){
+  if(!wx)return;
+  const dep=wx.d.map(w=>w.current.snow_depth==null?null:w.current.snow_depth*100),top=Math.max(50,...dep);
+  const now=today(),idx=wx.d[0].daily.time.map((t,i)=>[num(parse(t)),i]).filter(([n])=>n>=now);
+  const week=w=>idx.slice(0,7).reduce((a,[,i])=>a+(w.daily.snowfall_sum[i]||0),0);
+  const f=wx.d.map(week),m=f.indexOf(Math.max(...f));
+  $('wh').textContent=f[m]>=1?`${cm(f[m])} cm verse sneeuw op komst`:'Komende week geen verse sneeuw';
+  $('wp').textContent=f[m]>=1?`Zoveel valt er de komende 7 dagen bij ${SPOTS[m][0]}. Tik op een plek voor het weer per dag.`:'Tik op een plek voor het weer per dag.';
+  $('depths').replaceChildren(...SPOTS.map((p,k)=>{
+    const b=el('button'),bar=el('i');bar.style.height=Math.max(4,(dep[k]||0)/top*150)+'px';b.id='s'+k;b.setAttribute('aria-pressed',k===spot);
+    b.append(bar,el('b',dep[k]==null?'–':cm(dep[k])+' cm'),el('strong',p[0]),el('span',p[1]),el('span',`Nu ${deg(wx.d[k].current.temperature_2m)}, week +${cm(f[k])} cm`));
+    b.onclick=()=>{spot=k;drawWx();$('s'+k).focus()};return b}));
+  const D=wx.d[spot].daily,a=num(parse(trip.date)),z=a+len()-1,mx=Math.max(10,...D.snowfall_sum.map(v=>v||0));
+  $('days').replaceChildren(...idx.map(([n,i])=>{
+    const li=el('li',null,!trip.example&&n>=a&&n<=z?'trip':''),s=el('div',null,'s'),bar=el('i'),v=D.snowfall_sum[i]||0;
+    bar.style.height=v/mx*38+'px';s.append(el('span',v>0?cm(v)+' cm':''),bar);
+    li.append(el('span',n===now?'Vandaag':parse(D.time[i]).toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'})),s,el('b',deg(D.temperature_2m_max[i])),el('span','min. '+deg(D.temperature_2m_min[i])),el('span',sky(D.weather_code[i])));
+    return li}));
+  // De verwachting reikt 16 dagen vooruit: meld vanaf wanneer de reisdagen erin staan
+  const last=idx.length?idx[idx.length-1][0]:0,wait=a-last;
+  $('dlabel').textContent=`Verse sneeuw en temperatuur bij ${SPOTS[spot][0]}. `+(trip.example||z<now?'':wait>0?`Nog ${wait} ${wait>1?'dagen':'dag'} en jullie eerste reisdag staat hier ook tussen.`:'Jullie reisdagen zijn rood.');
+  $('wt').textContent='Bijgewerkt '+new Date(wx.t).toLocaleString('nl-NL',{weekday:'long',hour:'2-digit',minute:'2-digit'})+'.';
+}
+async function getWx(){
+  // Hooguit één keer per uur ophalen
+  if(busy||wx&&Date.now()-wx.t<36e5)return;
+  busy=true;$('retry').hidden=true;
+  try{
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),12e3),res=await fetch(WX,{signal:c.signal}),d=await res.json();clearTimeout(t);
+    if(!res.ok||!Array.isArray(d)||d.length!==SPOTS.length||!d.every(w=>w.current&&w.daily?.time?.length))throw 0;
+    wx={t:Date.now(),d:d.map(({current,daily})=>({current,daily}))};save('wx',wx);drawWx();
+  }catch{if(!wx)$('wp').textContent='Het weer laadt nu niet.';$('retry').hidden=false}
+  busy=false;
+}
+$('retry').onclick=getWx;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)getWx()});
+
 // ---- Dagelijkse opdracht: volgt uit de datum, dus zonder server voor iedereen gelijk
-const DARES=['Zit 60 seconden tegen de muur','Stuur je maatje het beste après-skinummer','Doe 30 squats terwijl de koffie loopt','Zoek je skibril en stuur een selfie','Poets je tanden op één been','Kies het lied voor de eerste lift','Neem vandaag overal de trap','Zoek uit wat een Germknödel is','Doe 20 uitvalspassen door de gang','Voorspel wie als eerste valt','Loop 5 minuten rond op je skischoenen, of in je dikste sokken','Stuur een foto van je foutste wintermuts','Hou 45 seconden een plank vol','Zoek op de pistekaart je eerste zwarte piste','Spring 30 keer zijwaarts over een lijn','Leer proosten in de taal van je bestemming','Maak warme chocolademelk, met slagroom','Zoek je oudste wintersportfoto op','Doe 25 kuitheffingen op de trap','Spreek af wie de eerste ronde betaalt','Zit 90 seconden tegen de muur','Bekijk de webcam van het skigebied','Zet drie nummers in jullie autoplaylist','Kies samen één gerecht dat op moet'];
+const DARES=['Zit 60 seconden tegen de muur','Stuur je maatje het beste après-skinummer','Doe 30 squats terwijl de koffie loopt','Zoek je skibril en stuur een selfie','Poets je tanden op één been','Kies het lied voor de eerste lift','Neem vandaag overal de trap','Zoek uit wat een Germknödel is','Doe 20 uitvalspassen door de gang','Voorspel wie als eerste valt','Loop 5 minuten rond op je skischoenen, of in je dikste sokken','Stuur een foto van je foutste wintermuts','Hou 45 seconden een plank vol','Zoek op de pistekaart je eerste zwarte piste','Spring 30 keer zijwaarts over een lijn','Leer proosten in de taal van je bestemming','Maak warme chocolademelk, met slagroom','Zoek je oudste wintersportfoto op','Doe 25 kuitheffingen op de trap','Spreek af wie de eerste ronde betaalt','Zit 90 seconden tegen de muur','Bekijk de webcam van het skigebied','Zet drie nummers in jullie autoplaylist','Kies samen één gerecht dat op moet','Zoek de Harakiri op, de steilste piste van Mayrhofen','Bekijk een webcam van de Hintertuxer Gletscher'];
 const dare=()=>DARES[today()%DARES.length];
 let done=load('done',[]);
 function drawDare(){
@@ -270,6 +342,6 @@ $('brag').onclick=e=>{const p=scores.day===today()?scores.top:0;copy(e.currentTa
 const ro=new ResizeObserver(()=>{const w=Math.round(cv.clientWidth*Math.min(2,devicePixelRatio||1));cv.width=w;cv.height=w*H/W;draw()});
 
 // ---- Start, en ververs na middernacht
-fresh();S.s=60;fill();hero();drawDare();drawPack();showScores();ro.observe($('box'));
-let day=today();setInterval(()=>{if(day!==today()){day=today();hero();drawDare();showScores()}},3e4);
+fresh();S.s=60;fill();hero();drawWx();getWx();drawDare();drawPack();showScores();ro.observe($('box'));
+let day=today();setInterval(()=>{if(day!==today()){day=today();hero();drawWx();drawDare();showScores()}getWx()},6e4);
 }</script></body></html>
