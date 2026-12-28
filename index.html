@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wintersport aftellen</title>
+<meta name="claude:search" content="Dutch ski trip countdown for two friends. Counts the nights until departure while a skier descends an illustrated mountain, gives one shared dare per day, has a small slalom ski game with a new track every day, and a packing checklist. Cobalt sky, white snow and red accents, like a ski poster.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--snow:light-dark(#fff,#12204a);--ink:light-dark(#0d1b4c,#f2f5ff);--sky1:light-dark(#1446c8,#070f33);--sky2:light-dark(#3fa9f5,#2a4bb0);--deep:light-dark(#0d1b4c,#070f33);--red:#e5281b;--line:light-dark(#0d1b4c33,#ffffff40);
+--far:light-dark(#8fd0fb,#3c5cbc);--mid:light-dark(#e4f3ff,#8fa6e6);--shade:light-dark(#7fb4ea,#3a529f);--front:light-dark(#fff,#c9d5fa);--tree:light-dark(#0b3a5e,#060c28)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--snow);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.02;margin:0}
+h2{font-size:clamp(34px,5vw,50px)}p{margin:0;max-width:60ch}
+button,input{font:600 17px Barlow,system-ui,sans-serif}
+button{min-height:46px;padding:0 20px;border:0;border-radius:8px;background:var(--red);color:#fff;cursor:pointer}
+#add button{flex:none}
+button.alt{background:#fff;color:#0d1b4c}
+button:disabled{opacity:.65;cursor:default}
+:focus-visible{outline:3px solid #ffd21f;outline-offset:2px}
+input:not([type=checkbox]){width:100%;height:46px;font-size:17px;padding:0 12px;border:2px solid var(--line);border-radius:8px;background:var(--snow);color:var(--ink)}
+.band{padding:clamp(40px,6vw,76px) max(5vw,18px)}.in{max-width:1080px;margin:auto}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+#hero{position:relative;height:max(680px,min(94svh,860px));background:linear-gradient(var(--sky1),var(--sky2) 75%);color:#fff;overflow:hidden;text-align:center;padding:26px 18px}
+#hero>svg{position:absolute;inset:auto 0 0;width:100%;height:56%;display:block}
+#top{position:relative;z-index:2}
+#top h1{font-size:clamp(28px,4.5vw,42px)}
+#n{display:block;font-size:clamp(130px,21vw,190px);line-height:.88}
+#n.word{font-size:clamp(70px,13vw,130px);line-height:1.1}
+#top p{margin:8px auto 14px}#top .row{justify-content:center}
+.fl{position:absolute;top:-10px;border-radius:50%;background:#fff;opacity:.8;animation:f linear infinite}
+@keyframes f{to{transform:translate(40px,900px)}}
+
+#dare{background:var(--red);color:#fff}#dare .in{display:grid;gap:18px}
+#dare .big{font-size:clamp(38px,6.6vw,72px);max-width:19ch;text-wrap:balance}
+
+#game .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:clamp(24px,5vw,64px);align-items:center}
+#game .txt{display:grid;gap:16px}
+.scores{display:flex;gap:36px}.scores b{display:block;font:800 52px/1 "Barlow Condensed",sans-serif}
+#box{position:relative;border-radius:16px;overflow:hidden;border:6px solid #0d1b4c;background:#fff;aspect-ratio:3/4}
+canvas{width:100%;height:100%;display:block;touch-action:none}
+#over{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:20px;background:#0d1b4cb8;color:#fff}
+#over[hidden]{display:none}#over .big{font-size:46px}
+
+#pack{background:var(--deep);color:#fff}
+.bar{height:12px;border-radius:6px;background:#ffffff2e;overflow:hidden;margin:18px 0}.bar i{display:block;height:100%;background:var(--red);transition:width .3s}
+#list{list-style:none;padding:0;margin:0 0 18px;columns:300px;column-gap:40px}
+#list li{display:flex;align-items:center;break-inside:avoid;border-bottom:1px solid #ffffff2e}
+#list label{flex:1;display:flex;gap:12px;align-items:center;min-height:48px;cursor:pointer;overflow-wrap:anywhere}
+#list input{width:22px;height:22px;flex:none;accent-color:var(--red)}
+#list input:checked+span{text-decoration:line-through;opacity:.65}
+#list button{background:none;padding:0;width:44px;font-size:22px;font-weight:400}
+#add{display:flex;gap:10px;max-width:480px;margin-bottom:14px}
+
+dialog{border:0;border-radius:16px;padding:24px;width:min(420px,calc(100vw - 32px));background:var(--snow);color:var(--ink)}
+dialog::backdrop{background:#070f33b0}dialog form{display:grid;gap:14px}dialog label{display:grid;gap:4px;font-weight:600}
+@media(min-width:800px){#hero>svg{height:85%;overflow:visible}#top{width:48%;margin:3vh 0 0 auto}}
+@media(max-width:700px){#game .in{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.fl{display:none}.bar i{transition:none}}
+</style></head><body>
+
+<section id="hero">
+ <div id="top">
+  <h1><span id="pre">Nog</span> <span id="n" class="big">–</span> <span id="post">nachten slapen</span></h1>
+  <p id="when"></p>
+  <div class="row"><button id="edit" class="alt">Reis instellen</button><button id="hype">Kopieer voor je maatje</button></div>
+ </div>
+ <svg viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Skiër die richting de berghut afdaalt naarmate het vertrek dichterbij komt">
+  <path fill="var(--far)" d="M0 330 120 230 230 300 390 130 520 260 640 230 800 330 960 275 1090 335 1200 290V560H0Z"/>
+  <path fill="var(--mid)" d="M0 460 190 320Q300 260 380 180L470 60Q490 36 512 62L620 200Q700 290 830 330L1200 470V560H0Z"/>
+  <path fill="var(--shade)" d="M490 45Q500 44 512 62L620 200Q700 290 830 330L1200 470V560H700Q610 430 560 330L590 290 520 210 540 170 485 110Z"/>
+  <path fill="var(--front)" d="M0 480Q220 400 430 440T860 440 1200 450V560H0Z"/>
+  <path id="track" fill="none" stroke="var(--red)" stroke-width="4" stroke-dasharray="3 11" stroke-linecap="round" d="M492 62C430 150 560 190 520 250S390 330 470 385 640 400 700 462"/>
+  <g id="trees" fill="var(--tree)"></g>
+  <g transform="translate(715 398)">
+   <path fill="#0d1b4c33" d="M-6 88H150L190 100H10Z"/>
+   <path fill="#8a3f1d" d="M0 36H110V90H0Z"/><path fill="#63290f" d="M78 36H110V90H78Z"/>
+   <path fill="#fff" d="M-16 42 52-10Q56-13 60-10L128 42 118 50 56 4-6 50Z"/><path fill="#a9561f" d="M2 44 56 4 108 44Z"/>
+   <path fill="#ffd66b" d="M12 54H34V74H12ZM46 54H68V74H46ZM48 22H64V36H48Z"/><path fill="#3a1606" d="M84 56H102V90H84Z"/>
+   <path fill="#63290f" d="M84 0H96V22L84 14Z"/><path fill="#fff" d="M82-5H98V2H82Z"/>
+  </g>
+  <g id="skier"><g transform="scale(1.25)">
+   <path stroke="#0d1b4c" stroke-width="3.5" stroke-linecap="round" fill="none" d="M-22-3 22 7Q27 8 29 4"/>
+   <path stroke="#0d1b4c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M-5-19 6-12 0 0"/>
+   <path stroke="#e5281b" stroke-width="11" stroke-linecap="round" d="M-5-21 4-34"/>
+   <path stroke="#e5281b" stroke-width="5" stroke-linecap="round" fill="none" d="M4-33 14-25"/>
+   <path stroke="#0d1b4c" stroke-width="2" stroke-linecap="round" d="M14-26-12-12"/>
+   <circle cx="9" cy="-44" r="7" fill="#ffd21f"/><path stroke="#0d1b4c" stroke-width="4" d="M10-44H17"/>
+  </g></g>
+ </svg>
+</section>
+
+<section id="dare" class="band"><div class="in">
+ <p>Opdracht van vandaag, voor jullie allebei dezelfde</p>
+ <h2 class="big" id="dtext"></h2>
+ <div class="row"><button class="alt" id="ddone">Gedaan</button><span id="dcount"></span></div>
+</div></section>
+
+<section id="game" class="band"><div class="in">
+ <div class="txt"><h2>Elke dag een nieuwe piste</h2>
+  <p>Jij en je maatje krijgen dezelfde baan. Ski tussen de poortjes door voor punten en ontwijk de bomen. Sleep met je vinger of muis, of gebruik de pijltjestoetsen.</p>
+  <div class="scores"><div><b id="today">0</b>Beste vandaag</div><div><b id="best">0</b>Beste ooit</div></div>
+  <div><button id="brag">Kopieer uitdaging</button></div></div>
+ <div id="box"><canvas id="cv" aria-label="Skispel"></canvas>
+  <div id="over"><div class="big" id="oh">Klaar voor de start</div><p id="op">Poortje +10, elke meter +1</p><button id="go">Start</button></div></div>
+</div></section>
+
+<section id="pack" class="band"><div class="in">
+ <h2 id="ptitle">Inpakken</h2><div class="bar"><i id="pbar"></i></div>
+ <ul id="list"></ul>
+ <form id="add"><input id="item" aria-label="Nieuw item" placeholder="Nog iets vergeten?" maxlength="60"><button>Voeg toe</button></form>
+ <button id="undo" class="alt" hidden></button>
+</div></section>
+
+<dialog id="dlg" aria-labelledby="dh"><form method="dialog"><h2 id="dh">Jullie reis</h2>
+ <label>Waarheen<input id="place" maxlength="40" placeholder="Bijv. Gerlos"></label>
+ <label>Vertrekdatum<input id="date" type="date"></label>
+ <label>Naam van je maatje<input id="mate" maxlength="30"></label>
+ <button>Klaar</button></form></dialog>
+
+<script>{
+// Vaste gegevens van de reis: vul dit in, dan ziet je maatje meteen hetzelfde.
+const TRIP={place:'',date:'2027-01-30',mate:'',example:true};
+
+const $=i=>document.getElementById(i);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('ws-'+k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem('ws-'+k,JSON.stringify(v))}catch{}};
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+// Dagnummer op basis van de lokale datum, zodat zomertijd niets verschuift
+const num=d=>Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+const today=()=>num(new Date());
+const nice=d=>d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'});
+async function copy(btn,text){
+  const old=btn.dataset.t??=btn.textContent;
+  try{await navigator.clipboard.writeText(text);btn.textContent='Gekopieerd, plak in WhatsApp'}
+  catch{btn.textContent='Kopiëren lukt hier niet'}
+  setTimeout(()=>btn.textContent=old,2200);
+}
+
+// ---- Aftellen
+let trip={...TRIP,...load('trip',{})};
+// Een gedeelde link (?datum=2027-01-30&naar=Gerlos) stelt de reis in bij je maatje
+const q=new URLSearchParams(location.search),qd=q.get('datum')||'';
+if(/^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(qd)){
+  trip={...trip,date:qd,place:(q.get('naar')||'').slice(0,40),example:false};save('trip',trip);
+  try{history.replaceState(null,'',location.pathname)}catch{}
+}
+const link=()=>/^http/.test(location.protocol)?'\n'+location.origin+location.pathname+(trip.example?'':'?'+new URLSearchParams({datum:trip.date,naar:trip.place})):'';
+const left=()=>num(parse(trip.date))-today();
+function hero(){
+  const d=left(),n=$('n');
+  n.className=d>0?'big':'big word';
+  $('pre').textContent=d>0?'Nog':'';
+  n.textContent=d>0?d:d===0?'Vandaag!':'Weg!';
+  $('post').textContent=d>1?'nachten slapen':d===1?'nacht slapen':d===0?'De bergen wachten':'Geniet ervan, of stel de volgende reis in';
+  $('when').textContent=(trip.example?'Voorbeelddatum: ':'')+nice(parse(trip.date))+(trip.place?' naar '+trip.place:'')+(trip.mate?' met '+trip.mate:'');
+  // De skiër start 45 dagen vooraf op de top
+  const t=$('track'),L=t.getTotalLength(),p=t.getPointAtLength(L*Math.min(1,Math.max(.04,1-d/45))*.97);
+  $('skier').setAttribute('transform',`translate(${p.x} ${p.y})`);
+}
+$('edit').onclick=()=>{for(const k of['place','date','mate'])$(k).value=trip[k];$('dlg').showModal()};
+for(const k of['place','date','mate'])$(k).oninput=e=>{
+  if(k==='date'){if(!/^20\d\d-/.test(e.target.value))return;trip.example=false}
+  trip[k]=e.target.value;save('trip',trip);hero()};
+$('hype').onclick=e=>{const d=left(),w=trip.place?' naar '+trip.place:' de sneeuw in';
+  copy(e.currentTarget,(trip.mate?trip.mate+', ':'')+(d>0?`nog ${d} ${d>1?'nachten':'nacht'} en dan gaan we${w}! ⛷️`:`we gaan${w}! ⛷️`)+`\nOpdracht van vandaag: ${dare()}`+link())};
+$('trees').innerHTML=[[60,500,1.5],[130,525,1.9],[215,490,1.2],[330,515,1.5],[395,535,1.8],[610,540,1.6],[880,515,1.4],[950,540,1.9],[1040,500,1.3],[1130,530,1.8]]
+  .map(([x,y,s])=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0-52 13-32H7L18-14H10L23 6H4V14H-4V6H-23L-10-14H-18L-7-32H-13Z"/>`).join('');
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)for(let i=0;i<26;i++){
+  const s=document.createElement('i');s.className='fl';const r=2+i%4*1.5;
+  s.style.cssText=`left:${(i*37)%100}%;width:${r}px;height:${r}px;animation-duration:${9+i%7*2}s;animation-delay:-${i*1.7}s`;$('hero').prepend(s)}
+
+// ---- Dagelijkse opdracht: volgt uit de datum, dus zonder server voor iedereen gelijk
+const DARES=['Zit 60 seconden tegen de muur','Stuur je maatje het beste après-skinummer','Doe 30 squats terwijl de koffie loopt','Zoek je skibril en stuur een selfie','Poets je tanden op één been','Kies het lied voor de eerste lift','Neem vandaag overal de trap','Zoek uit wat een Germknödel is','Doe 20 uitvalspassen door de gang','Voorspel wie als eerste valt','Loop 5 minuten rond op je skischoenen, of in je dikste sokken','Stuur een foto van je foutste wintermuts','Hou 45 seconden een plank vol','Zoek op de pistekaart je eerste zwarte piste','Spring 30 keer zijwaarts over een lijn','Leer proosten in de taal van je bestemming','Maak warme chocolademelk, met slagroom','Zoek je oudste wintersportfoto op','Doe 25 kuitheffingen op de trap','Spreek af wie de eerste ronde betaalt','Zit 90 seconden tegen de muur','Bekijk de webcam van het skigebied','Zet drie nummers in jullie autoplaylist','Kies samen één gerecht dat op moet'];
+const dare=()=>DARES[today()%DARES.length];
+let done=load('done',[]);
+function drawDare(){
+  const ok=done.includes(today());$('dtext').textContent=dare();
+  $('ddone').textContent=ok?'Toch niet gedaan':'Gedaan';
+  $('dcount').textContent=done.length?`${done.length} ${done.length>1?'opdrachten':'opdracht'} gedaan`:'';
+}
+$('ddone').onclick=()=>{const t=today();done=done.includes(t)?done.filter(x=>x!==t):[...done,t];save('done',done);drawDare()};
+
+// ---- Paklijst
+let items=load('pack',null)??['Skipas of reservering','Paspoort of ID','Zorgpas (EHIC)','Wintersportverzekering','Skijas','Skibroek','Helm','Skibril','Handschoenen','Skisokken','Thermokleding','Buff of sjaal','Muts','Zonnebrand','Lippenbalsem','Zwembroek','Winterbanden en sneeuwkettingen','Vignet','Powerbank','Pleisters en blarenpleisters'].map(t=>({t,d:false}));
+let gone=null;
+function drawPack(){
+  const k=items.filter(i=>i.d).length;
+  $('ptitle').textContent=items.length&&k===items.length?'Alles ingepakt':`${k} van ${items.length} ingepakt`;
+  $('pbar').style.width=(items.length?k/items.length*100:0)+'%';
+  $('list').replaceChildren(...items.map((it,i)=>{
+    const li=document.createElement('li'),l=document.createElement('label'),c=document.createElement('input'),s=document.createElement('span'),b=document.createElement('button');
+    c.type='checkbox';c.id='p'+i;c.checked=it.d;s.textContent=it.t;
+    c.onchange=()=>{it.d=c.checked;keep();$('p'+i).focus()};
+    b.textContent='×';b.setAttribute('aria-label',it.t+' verwijderen');b.onclick=()=>{gone=[i,it];items.splice(i,1);keep()};
+    l.append(c,s);li.append(l,b);return li}));
+  $('undo').hidden=!gone;if(gone)$('undo').textContent=`Zet "${gone[1].t}" terug`;
+}
+const keep=()=>{save('pack',items);drawPack()};
+$('undo').onclick=()=>{items.splice(gone[0],0,gone[1]);gone=null;keep()};
+$('item').value=load('draft','');$('item').oninput=e=>save('draft',e.target.value);
+$('add').onsubmit=e=>{e.preventDefault();const t=$('item').value.trim();if(!t)return;items.push({t,d:false});$('item').value='';save('draft','');keep()};
+
+// ---- Skispel
+const W=360,H=480,SY=130,cv=$('cv'),g=cv.getContext('2d');
+let S,raf=0,scores=load('scores',{best:0,day:0,top:0});
+const showScores=()=>{$('today').textContent=scores.day===today()?scores.top:0;$('best').textContent=scores.best};
+function rng(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function fresh(){S={r:rng(today()*7919),rows:[],i:0,s:0,x:W/2,vx:0,gx:W/2,tx:null,keys:0,gates:0,trail:[],on:false,day:today()};fill()}
+function fill(){
+  while(330+S.i*170<S.s+H+100){
+    const y=330+S.i*170,w=Math.max(58,96-S.i);
+    S.gx=Math.min(W-70,Math.max(70,S.gx+(S.r()-.5)*220));
+    const trees=[];
+    for(let k=0;k<2+(S.i>12);k++){const x=S.r()*W,ty=y+(S.r()-.5)*90;if(Math.abs(x-S.gx)>w/2+30)trees.push([x,ty])}
+    S.rows.push({y,x:S.gx,w,c:S.i%2,trees,hit:0});S.i++}
+}
+const pts=()=>Math.floor(S.s/20)+S.gates*10;
+function step(dt){
+  const v=Math.min(430,190+S.s/45);S.s+=v*dt;
+  const want=S.keys?S.keys*300:S.tx==null?0:Math.max(-340,Math.min(340,(S.tx-S.x)*9));
+  S.vx+=(want-S.vx)*Math.min(1,dt*14);S.x=Math.max(12,Math.min(W-12,S.x+S.vx*dt));
+  const me=S.s+SY;S.trail.push([S.x,me]);if(S.trail.length>150)S.trail.shift();
+  for(const r of S.rows){
+    if(!r.hit&&me>=r.y){r.hit=Math.abs(S.x-r.x)<r.w/2?1:2;if(r.hit===1)S.gates++}
+    for(const[x,y]of r.trees)if(Math.abs(S.x-x)<13&&Math.abs(me-y)<10)return true}
+  S.rows=S.rows.filter(r=>r.y>S.s-90);fill();return false;
+}
+function tree(x,y){g.fillStyle='#0d1b4c22';g.beginPath();g.ellipse(x+10,y+5,20,6,0,0,7);g.fill();
+  g.fillStyle='#5b2c12';g.fillRect(x-3,y-4,6,10);
+  for(const[o,w,c]of[[0,18,'#0b4a3c'],[-14,15,'#0f5f4b'],[-28,11,'#15795f']]){g.fillStyle=c;g.beginPath();g.moveTo(x,y+o-24);g.lineTo(x+w,y+o);g.lineTo(x-w,y+o);g.fill()}
+  g.fillStyle='#fff';g.beginPath();g.moveTo(x,y-52);g.lineTo(x+6,y-40);g.lineTo(x-6,y-40);g.fill()}
+function draw(){
+  const k=cv.width/W;g.setTransform(k,0,0,k,0,0);g.fillStyle='#f4faff';g.fillRect(0,0,W,H);
+  g.fillStyle='#d5e9fb';for(let i=0;i<9;i++){const y=((i*83-S.s)%560+560)%560-40;g.beginPath();g.ellipse((i*137)%W,y,46,5,0,0,7);g.fill()}
+  g.strokeStyle='#9cc6ee';g.lineWidth=2;for(const o of[-4,4]){g.beginPath();for(const[x,y]of S.trail)g.lineTo(x+o,y-S.s);g.stroke()}
+  for(const r of S.rows){const y=r.y-S.s,c=r.hit===1?'#18a058':r.c?'#e5281b':'#1446c8';
+    for(const d of[-1,1]){const x=r.x+d*r.w/2;g.strokeStyle=c;g.lineWidth=4;g.beginPath();g.moveTo(x,y);g.lineTo(x,y-34);g.stroke();
+      g.fillStyle=c;g.beginPath();g.moveTo(x,y-34);g.lineTo(x+d*18,y-28);g.lineTo(x,y-18);g.fill()}}
+  let drawn=false;const me=()=>{drawn=true;g.save();g.translate(S.x,SY);g.rotate(-S.vx/700);
+    g.strokeStyle='#0d1b4c';g.lineCap='round';g.lineWidth=3.5;for(const o of[-5,5]){g.beginPath();g.moveTo(o,-13);g.lineTo(o,14);g.stroke()}
+    g.lineWidth=2;for(const o of[-1,1]){g.beginPath();g.moveTo(o*11,-12);g.lineTo(o*17,4);g.stroke()}
+    g.fillStyle='#0d1b4c';g.fillRect(-7,-12,14,13);g.fillStyle='#e5281b';g.beginPath();g.roundRect(-10,-28,20,19,6);g.fill();
+    g.fillStyle='#ffd21f';g.beginPath();g.arc(0,-33,8,0,7);g.fill();g.fillStyle='#0d1b4c';g.fillRect(-7,-34,14,5);g.restore()};
+  const all=S.rows.flatMap(r=>r.trees).sort((a,b)=>a[1]-b[1]);
+  for(const[x,y]of all){if(!drawn&&y-S.s>SY)me();tree(x,y-S.s)}if(!drawn)me();
+  if(S.on){g.fillStyle='#0d1b4c';g.font='800 34px "Barlow Condensed",sans-serif';g.textAlign='right';g.fillText(pts(),W-14,36)}
+}
+let last=0,acc=0;
+function loop(t){
+  acc+=Math.min(.1,(t-last)/1e3);last=t;
+  // Vaste tijdstap, zodat het spel op elke telefoon even snel is
+  while(acc>=1/120){acc-=1/120;if(step(1/120))return end()}
+  draw();raf=requestAnimationFrame(loop)}
+function end(){
+  const p=pts();draw();S.on=false;
+  const rec=p>(scores.day===S.day?scores.top:0);
+  scores={best:Math.max(scores.best,p),day:S.day,top:Math.max(p,scores.day===S.day?scores.top:0)};save('scores',scores);showScores();
+  $('oh').textContent=p+' punten';$('op').textContent=(rec?'Je beste run van vandaag. ':'')+`${S.gates} ${S.gates===1?'poortje':'poortjes'} geraakt, toen kwam de boom.`;
+  $('go').textContent='Nog een keer';$('over').hidden=false;
+}
+$('go').onclick=()=>{fresh();S.on=true;$('over').hidden=true;last=performance.now();acc=0;raf=requestAnimationFrame(loop)};
+const aim=e=>{const b=cv.getBoundingClientRect();S.tx=(e.clientX-b.left)/b.width*W};
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);aim(e)};cv.onpointermove=aim;
+const held=new Set(),dir=()=>S.keys=(held.has('ArrowRight')?1:0)-(held.has('ArrowLeft')?1:0);
+addEventListener('keydown',e=>{if(S.on&&/^Arrow/.test(e.key)){e.preventDefault();S.tx=null;held.add(e.key);dir()}});
+addEventListener('keyup',e=>{held.delete(e.key);dir()});addEventListener('blur',()=>{held.clear();dir()});
+$('brag').onclick=e=>{const p=scores.day===today()?scores.top:0;copy(e.currentTarget,(p?`Ik haalde ${p} punten op de piste van vandaag. Ga er maar aan staan! ⛷️`:'Wie wint de piste van vandaag? Jij begint. ⛷️')+link())};
+const ro=new ResizeObserver(()=>{const w=Math.round(cv.clientWidth*Math.min(2,devicePixelRatio||1));cv.width=w;cv.height=w*H/W;draw()});
+
+// ---- Start, en ververs na middernacht
+fresh();S.s=60;fill();hero();drawDare();drawPack();showScores();ro.observe($('box'));
+let day=today();setInterval(()=>{if(day!==today()){day=today();hero();drawDare();showScores()}},3e4);
+}</script></body></html>
