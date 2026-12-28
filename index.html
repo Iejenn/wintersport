@@ -15,6 +15,8 @@ h2{font-size:clamp(34px,5vw,50px)}p{margin:0;max-width:60ch}
 button,input{font:600 17px Barlow,system-ui,sans-serif}
 button{min-height:46px;padding:0 20px;border:0;border-radius:8px;background:var(--red);color:#fff;cursor:pointer}
 #add button{flex:none}
+a.btn[hidden]{display:none!important}a.btn{display:inline-flex;align-items:center;min-height:46px;padding:8px 20px;border-radius:8px;font-weight:600;text-decoration:none;background:#fff;color:#0d1b4c}
+#wx a.btn{background:var(--red);color:#fff}
 button.alt{background:#fff;color:#0d1b4c}
 button:disabled{opacity:.65;cursor:default}
 :focus-visible{outline:3px solid #ffd21f;outline-offset:2px}
@@ -126,13 +128,16 @@ dialog::backdrop{background:#070f33b0}dialog form{display:grid;gap:14px}dialog l
  <div><h2 id="wh">Sneeuw in het Zillertal</h2><p id="wp">Weerbericht ophalen…</p></div>
  <button id="retry" hidden>Probeer opnieuw</button>
  <div id="depths"></div><div><p id="dlabel"></p><ul id="days" tabindex="0" aria-label="Weer per dag"></ul></div>
+ <div><h3 style="margin-bottom:12px">Live kijken</h3><div class="row">
+  <a class="btn" target="_blank" rel="noopener" href="https://www.bergfex.at/hintertux/webcams/">Webcams Hintertux</a>
+  <a class="btn" target="_blank" rel="noopener" href="https://www.mayrhofen.at/en/my-holiday/webcam">Webcams Mayrhofen</a></div></div>
  <small>Sneeuwhoogtes zijn berekend door een weermodel, niet gemeten op de piste. Weer: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). <span id="wt"></span></small>
 </div></section>
 
 <section id="dare" data-v="aftellen" class="band"><div class="in">
  <p>Opdracht van vandaag, voor jullie allebei dezelfde</p>
  <h2 class="big" id="dtext"></h2>
- <div class="row"><button class="alt" id="ddone">Gedaan</button><span id="dcount"></span></div>
+ <div class="row"><a id="dlink" class="btn" target="_blank" rel="noopener" hidden></a><button class="alt" id="ddone">Gedaan</button><span id="dcount"></span></div>
 </div></section>
 
 <section id="game" data-v="spel" class="band"><div class="in">
@@ -326,10 +331,15 @@ $('fb').replaceChildren(...[['1500','Sinds dat jaar wordt er bier gebrouwen in Z
 
 // ---- Dagelijkse opdracht: volgt uit de datum, dus zonder server voor iedereen gelijk
 const DARES=['Zit 60 seconden tegen de muur','Stuur je maatje het beste après-skinummer','Doe 30 squats terwijl de koffie loopt','Zoek je goggle en stuur een selfie','Poets je tanden op één been','Kies het lied voor de eerste lift','Neem vandaag overal de trap','Zoek uit wat een Germknödel is','Doe 20 uitvalspassen door de gang','Voorspel wie als eerste valt','Loop 5 minuten rond in je snowboardboots, of in je dikste sokken','Stuur een foto van je foutste wintermuts','Hou 45 seconden een plank vol','Zoek op de pistekaart je eerste zwarte piste','Spring 30 keer een halve draai, om en om','Oefen je indy grab vanaf de bank','Maak warme chocolademelk, met slagroom','Zoek je oudste wintersportfoto op','Doe 25 kuitheffingen op de trap','Spreek af wie de eerste ronde betaalt','Zit 90 seconden tegen de muur','Bekijk de webcam van het skigebied','Zet drie nummers in jullie autoplaylist','Kies samen één gerecht dat op moet','Zoek de Harakiri op, de steilste piste van Mayrhofen','Bekijk een webcam van de Hintertuxer Gletscher','Zoek uit hoe je in het Tirools een halve liter bestelt'];
+// Opdrachten met een pagina erbij: [knoptekst, adres]
+const LINKS={'Bekijk de webcam van het skigebied':['Open de webcams','https://www.mayrhofen.at/en/my-holiday/webcam'],
+  'Bekijk een webcam van de Hintertuxer Gletscher':['Open de webcams','https://www.bergfex.at/hintertux/webcams/'],
+  'Zoek de Harakiri op, de steilste piste van Mayrhofen':['Bekijk de Harakiri','https://www.mayrhofen.at/en/stories/mountopolis-harakiri']};
 const dare=()=>DARES[today()%DARES.length];
 let done=load('done',[]);
 function drawDare(){
   const ok=done.includes(today());$('dtext').textContent=dare();
+  const l=LINKS[dare()],a=$('dlink');a.hidden=!l;if(l){a.textContent=l[0];a.href=l[1]}
   $('ddone').textContent=ok?'Toch niet gedaan':'Gedaan';
   $('dcount').textContent=done.length?`${done.length} ${done.length>1?'opdrachten':'opdracht'} gedaan`:'';
 }
