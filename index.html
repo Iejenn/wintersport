@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Wintersport aftellen</title>
-<meta name="claude:search" content="Dutch snowboard trip countdown for two friends. Counts the nights until departure while a snowboarder descends an illustrated mountain, gives one shared dare per day, has a live weather and snow depth for the Zillertal, a small slalom snowboard game with a new track every day, and a packing checklist. Cobalt sky, white snow and red accents, like a ski poster.">
+<meta name="claude:search" content="Dutch snowboard trip countdown for two friends. Counts the nights until departure while a snowboarder descends an illustrated mountain, gives one shared dare per day, has a live weather and snow depth for the Zillertal, a small slalom snowboard game with a new track every day, road trip and beer facts, and a packing checklist. A fixed bar at the bottom switches between the five screens. Cobalt sky, white snow and red accents, like a ski poster.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;600&display=swap">
 <style>
 :root{color-scheme:light dark;--snow:light-dark(#fff,#12204a);--ink:light-dark(#0d1b4c,#f2f5ff);--sky1:light-dark(#1446c8,#070f33);--sky2:light-dark(#3fa9f5,#2a4bb0);--deep:light-dark(#0d1b4c,#070f33);--red:#e5281b;--line:light-dark(#0d1b4c33,#ffffff40);
@@ -22,7 +22,7 @@ input:not([type=checkbox]){width:100%;height:46px;font-size:17px;padding:0 12px;
 .band{padding:clamp(40px,6vw,76px) max(5vw,18px)}.in{max-width:1080px;margin:auto}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 
-#hero{position:relative;height:max(680px,min(94svh,860px));background:linear-gradient(var(--sky1),var(--sky2) 75%);color:#fff;overflow:hidden;text-align:center;padding:26px 18px}
+#hero{position:relative;height:max(680px,min(94svh,860px));background:linear-gradient(var(--sky1),var(--sky2) 75%);color:#fff;overflow:hidden;text-align:center;padding:calc(26px + env(safe-area-inset-top)) 18px 26px}
 #hero>svg{position:absolute;inset:auto 0 0;width:100%;height:56%;display:block}
 #top{position:relative;z-index:2}
 #top h1{font-size:clamp(28px,4.5vw,42px)}
@@ -67,14 +67,32 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 #list button{background:none;padding:0;width:44px;font-size:22px;font-weight:400}
 #add{display:flex;gap:10px;max-width:480px;margin-bottom:14px}
 
+/* Vaste balk onderin */
+#tabs{position:fixed;inset:auto 0 0;z-index:9;display:flex;justify-content:center;background:var(--snow);border-top:2px solid var(--line);padding:0 max(6px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(6px,env(safe-area-inset-left))}
+#tabs a{flex:1;max-width:130px;height:62px;display:grid;place-content:center;justify-items:center;gap:2px;font-size:13px;font-weight:600;color:var(--ink);text-decoration:none;border-top:4px solid transparent}
+#tabs a[aria-current]{border-color:var(--red)}#tabs a[aria-current] svg{stroke:var(--red)}
+#tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+section[data-v]:not(#hero):not(#dare):not(#beer){min-height:100svh}
+.band{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+
+#trip .in{display:grid;gap:30px}
+#from{display:grid;grid-template-columns:minmax(0,1fr) 130px auto;gap:10px;align-items:end;max-width:620px}#from label{display:grid;gap:4px;font-weight:600}
+#nums,.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:24px 32px;margin:0}
+#nums b,.facts b{display:block;font:800 clamp(46px,7vw,66px)/1 "Barlow Condensed",sans-serif}
+#roads{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:7px}
+#roads li{display:grid;grid-template-columns:62px minmax(0,1fr) 62px;gap:10px;align-items:center;font-weight:600}
+#roads i{display:block;height:20px;border-radius:4px;background:var(--sky2)}#roads .max i{background:var(--red)}#roads span:last-child{text-align:right}
+#trip small{font-size:14px}#trip a{color:inherit}h3{font:800 30px/1.1 "Barlow Condensed",sans-serif;margin:0}
+#beer{background:#ffc21f;color:#0d1b4c}#beer .in{display:grid;gap:26px}
+#trip.band{padding-bottom:clamp(40px,6vw,76px)}
 dialog{border:0;border-radius:16px;padding:24px;width:min(420px,calc(100vw - 32px));background:var(--snow);color:var(--ink)}
 dialog::backdrop{background:#070f33b0}dialog form{display:grid;gap:14px}dialog label{display:grid;gap:4px;font-weight:600}
 @media(min-width:800px){#hero>svg{height:85%;overflow:visible}#top{width:48%;margin:3vh 0 0 auto}}
-@media(max-width:700px){#game .in{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){#box{order:-1}#hero>svg{height:51%}#from{grid-template-columns:minmax(0,1fr) 136px}#from button{grid-column:1/-1}#game .in{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.fl{display:none}.bar i{transition:none}}
 </style></head><body>
 
-<section id="hero">
+<section id="hero" data-v="aftellen">
  <div id="top">
   <h1><span id="pre">Nog</span> <span id="n" class="big">–</span> <span id="post">nachten slapen</span></h1>
   <p id="when"></p>
@@ -104,20 +122,20 @@ dialog::backdrop{background:#070f33b0}dialog form{display:grid;gap:14px}dialog l
  </svg>
 </section>
 
-<section id="wx" class="band"><div class="in">
+<section id="wx" data-v="sneeuw" class="band"><div class="in">
  <div><h2 id="wh">Sneeuw in het Zillertal</h2><p id="wp">Weerbericht ophalen…</p></div>
  <button id="retry" hidden>Probeer opnieuw</button>
  <div id="depths"></div><div><p id="dlabel"></p><ul id="days" tabindex="0" aria-label="Weer per dag"></ul></div>
  <small>Sneeuwhoogtes zijn berekend door een weermodel, niet gemeten op de piste. Weer: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). <span id="wt"></span></small>
 </div></section>
 
-<section id="dare" class="band"><div class="in">
+<section id="dare" data-v="aftellen" class="band"><div class="in">
  <p>Opdracht van vandaag, voor jullie allebei dezelfde</p>
  <h2 class="big" id="dtext"></h2>
  <div class="row"><button class="alt" id="ddone">Gedaan</button><span id="dcount"></span></div>
 </div></section>
 
-<section id="game" class="band"><div class="in">
+<section id="game" data-v="spel" class="band"><div class="in">
  <div class="txt"><h2>Elke dag een nieuwe piste</h2>
   <p>Jij en je maatje krijgen dezelfde baan. Board tussen de poortjes door voor punten en ontwijk de bomen. Sleep met je vinger of muis, of gebruik de pijltjestoetsen.</p>
   <div class="scores"><div><b id="today">0</b>Beste vandaag</div><div><b id="best">0</b>Beste ooit</div></div>
@@ -126,12 +144,25 @@ dialog::backdrop{background:#070f33b0}dialog form{display:grid;gap:14px}dialog l
   <div id="over"><div class="big" id="oh">Klaar voor de start</div><p id="op">Poortje +10, elke meter +1</p><button id="go">Start</button></div></div>
 </div></section>
 
-<section id="pack" class="band"><div class="in">
+<section id="pack" data-v="inpakken" class="band"><div class="in">
  <h2 id="ptitle">Inpakken</h2><div class="bar"><i id="pbar"></i></div>
  <ul id="list"></ul>
  <form id="add"><input id="item" aria-label="Nieuw item" placeholder="Nog iets vergeten?" maxlength="60"><button>Voeg toe</button></form>
  <button id="undo" class="alt" hidden></button>
 </div></section>
+
+<section id="trip" data-v="reis" class="band"><div class="in">
+ <h2 id="rh">Hoe ver is het rijden?</h2>
+ <form id="from"><label>Vertrekplaats<input id="town" maxlength="40" placeholder="Bijv. Utrecht" required></label>
+  <label>Vertrektijd<input id="dep" type="time" required></label><button id="calc">Bereken</button></form>
+ <p id="rp">Vul alleen de plaats in, dan rekent de app de rit naar Ramsau uit.</p>
+ <div id="route" hidden><div id="nums"></div><h3 style="margin-top:32px">De route, weg voor weg</h3><ol id="roads"></ol></div>
+ <div><h3 style="margin-bottom:16px">Waar we heen gaan</h3><div class="facts" id="fz"></div></div>
+ <small>Rijtijd zonder files. Voor de Oostenrijkse snelweg heb je een vignet nodig, en bij winterse omstandigheden zijn winterbanden verplicht. Route: <a href="https://project-osrm.org/">OSRM</a>, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</small>
+</div></section>
+<section id="beer" data-v="reis" class="band"><div class="in"><h2>Bierfeiten</h2><div class="facts" id="fb"></div></div></section>
+
+<nav id="tabs" aria-label="Schermen"></nav>
 
 <dialog id="dlg" aria-labelledby="dh"><form method="dialog"><h2 id="dh">Jullie reis</h2>
  <label>Waarheen<input id="place" maxlength="40" placeholder="Bijv. Gerlos"></label>
@@ -166,10 +197,10 @@ const isDate=t=>/^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(t);
 const q=new URLSearchParams(location.search),qd=q.get('datum')||'';
 if(isDate(qd)){
   const qt=q.get('tot')||'';
-  trip={...trip,date:qd,back:isDate(qt)&&qt>=qd?qt:'',place:(q.get('naar')||'').slice(0,40),example:false};save('trip',trip);
-  try{history.replaceState(null,'',location.pathname)}catch{}
+  trip={...trip,date:qd,back:isDate(qt)&&qt>=qd?qt:'',place:(q.get('naar')||'').slice(0,40),from:(q.get('van')||trip.from||'').slice(0,40),example:false};save('trip',trip);
+  try{history.replaceState(null,'',location.pathname+location.hash)}catch{}
 }
-const link=()=>/^http/.test(location.protocol)?'\n'+location.origin+location.pathname+(trip.example?'':'?'+new URLSearchParams({datum:trip.date,...(trip.back&&{tot:trip.back}),naar:trip.place})):'';
+const link=()=>/^http/.test(location.protocol)?'\n'+location.origin+location.pathname+(trip.example?'':'?'+new URLSearchParams({datum:trip.date,...(trip.back&&{tot:trip.back}),naar:trip.place,...(trip.from&&{van:trip.from})})):'';
 // Aantal reisdagen; zonder (geldige) einddatum telt alleen de vertrekdag
 const len=()=>trip.back>=trip.date?num(parse(trip.back))-num(parse(trip.date))+1:1;
 const left=()=>num(parse(trip.date))-today();
@@ -180,6 +211,7 @@ function hero(){
   n.textContent=d>0?d:d===0?'Vandaag!':-d<len()?`Dag ${1-d}`:'Voorbij';
   $('post').textContent=d>1?'nachten slapen':d===1?'nacht slapen':d===0?'De bergen wachten':-d<len()?`van ${len()}`:'Stel de volgende reis in';
   $('when').textContent=(trip.example?'Voorbeelddatum: ':'')+nice(parse(trip.date))+(len()>1?' t/m '+nice(parse(trip.back)):'')+(trip.place?' naar '+trip.place:'')+(trip.mate?' met '+trip.mate:'');
+  if($('hero').hidden)return; // verborgen tekening kan niet gemeten worden
   // De snowboarder start 45 dagen vooraf op de top
   const t=$('track'),L=t.getTotalLength(),p=t.getPointAtLength(L*Math.min(1,Math.max(.04,1-d/45))*.97);
   $('rider').setAttribute('transform',`translate(${p.x} ${p.y})`);
@@ -242,8 +274,58 @@ async function getWx(){
 $('retry').onclick=getWx;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)getWx()});
 
+// ---- De rit: plaats opzoeken en route uitrekenen, daarna bewaard op dit toestel
+const nl=(v,d=0)=>v.toLocaleString('nl-NL',{maximumFractionDigits:d});
+const hm=m=>`${Math.floor(m/60)}:${String(Math.round(m)%60).padStart(2,'0')}`;
+const fact=([b,t])=>{const d=el('div');d.append(el('b',b),el('span',t));return d};
+let route=load('route',null);
+async function get(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),15e3);
+  try{const x=await fetch(u,{signal:c.signal});if(!x.ok)throw 0;return await x.json()}finally{clearTimeout(t)}}
+async function calc(){
+  const name=(trip.from||'').trim();if(!name)return;
+  $('calc').disabled=true;$('rp').textContent='Route uitrekenen…';
+  try{
+    const g=(await get('https://geocoding-api.open-meteo.com/v1/search?count=10&language=nl&name='+encodeURIComponent(name))).results||[];
+    const a=g.find(x=>/^(NL|BE)$/.test(x.country_code))||g[0];
+    if(!a){$('rp').textContent='Die plaats kan ik niet vinden. Klopt de spelling?';return}
+    const o=(await get(`https://router.project-osrm.org/route/v1/driving/${a.longitude},${a.latitude};${SPOTS[0][3]},${SPOTS[0][2]}?overview=false&steps=true`)).routes[0];
+    const segs=[],roads=[];
+    for(const x of o.legs[0].steps){
+      const ref=(x.ref||x.name||'').split(';')[0].replace(/ /g,''),km=x.distance/1e3;
+      // Alleen een nieuwe wegnaam is geen afslag: gewoon doorrijden
+      if(x.maneuver.type==='new name'&&segs.length)segs[segs.length-1].km+=km;else segs.push({ref,km});
+      if(km<5||!ref)continue;
+      const l=roads[roads.length-1];if(l&&l.ref===ref)l.km+=km;else roads.push({ref,km})}
+    route={name:a.name,km:o.distance/1e3,min:o.duration/60,turns:segs.length,far:segs.reduce((m,x)=>x.km>m.km?x:m),roads};
+    save('route',route);drawRoute();
+  }catch{$('rp').textContent='De route laadt nu niet. Probeer het zo nog eens.'}
+  finally{$('calc').disabled=false}
+}
+function drawRoute(){
+  if(!route)return;
+  const q=Math.floor(route.min/120)*15,[h,m]=(trip.dep||'06:00').split(':').map(Number),at=h*60+m+route.min+q;
+  $('rh').textContent=`${nl(route.km)} km tot de sneeuw`;
+  $('rp').textContent=`Van ${route.name} naar Ramsau im Zillertal.`;$('route').hidden=false;
+  $('nums').replaceChildren(...[
+    [hm(route.min)+' uur','achter het stuur, zonder files'],
+    [nl(route.far.km)+' km',`aan één stuk rechtdoor${route.far.ref?' op de '+route.far.ref:''}, zonder dat je ergens af moet`],
+    [hm(at%1440),`aankomst als je om ${trip.dep||'06:00'} vertrekt${q?`, met ${q} minuten pauze`:''}${at>=1440?', de volgende dag':''}`],
+    [nl(route.min/3.5),'nummers van 3,5 minuut voor de playlist'],
+    [nl(route.km*.07)+' liter','brandstof bij 7 liter op 100 km'],
+    [nl(route.km/94,1)+' miljoen','bierviltjes op een rij, van vertrek tot Ramsau']].map(fact));
+  const mx=Math.max(...route.roads.map(x=>x.km));
+  $('roads').replaceChildren(...route.roads.map(x=>{const li=el('li',null,x.km===mx?'max':''),i=el('i');i.style.width=x.km/mx*100+'%';
+    const w=el('div');w.append(i);li.append(el('span',x.ref),w,el('span',nl(x.km)+' km'));return li}));
+}
+$('town').value=trip.from||'';$('dep').value=trip.dep||'06:00';
+$('town').oninput=e=>{trip.from=e.target.value;save('trip',trip)};
+$('dep').oninput=e=>{if(e.target.value){trip.dep=e.target.value;save('trip',trip);drawRoute()}};
+$('from').onsubmit=e=>{e.preventDefault();calc()};
+$('fz').replaceChildren(...[['546 km','piste op één skipas, met 180 liften'],['78%','is de Harakiri op zijn steilst. Hij ligt op de Penken, boven Mayrhofen'],['3250 m','hoog kun je met de lift op de Hintertuxer Gletscher, waar het hele jaar sneeuw ligt']].map(fact));
+$('fb').replaceChildren(...[['1500','Sinds dat jaar wordt er bier gebrouwen in Zell am Ziller, zo’n 3 km van Ramsau. Nu heet het Zillertal Bier'],['1678','Sindsdien is die brouwerij van dezelfde familie, inmiddels de 16e generatie'],['7,8%','alcohol zit er in hun Gauder Bock, speciaal gebrouwen voor het Gauderfest'],['102 liter','bier dronk de gemiddelde Oostenrijker in 2022, ruim 200 halve liters'],['Halbe','Zo bestel je een halve liter: “A Halbe, bitte!”'],['Radler','Half bier, half limonade. Voor wie na de lunch nog naar beneden moet']].map(fact));
+
 // ---- Dagelijkse opdracht: volgt uit de datum, dus zonder server voor iedereen gelijk
-const DARES=['Zit 60 seconden tegen de muur','Stuur je maatje het beste après-skinummer','Doe 30 squats terwijl de koffie loopt','Zoek je goggle en stuur een selfie','Poets je tanden op één been','Kies het lied voor de eerste lift','Neem vandaag overal de trap','Zoek uit wat een Germknödel is','Doe 20 uitvalspassen door de gang','Voorspel wie als eerste valt','Loop 5 minuten rond in je snowboardboots, of in je dikste sokken','Stuur een foto van je foutste wintermuts','Hou 45 seconden een plank vol','Zoek op de pistekaart je eerste zwarte piste','Spring 30 keer een halve draai, om en om','Oefen je indy grab vanaf de bank','Maak warme chocolademelk, met slagroom','Zoek je oudste wintersportfoto op','Doe 25 kuitheffingen op de trap','Spreek af wie de eerste ronde betaalt','Zit 90 seconden tegen de muur','Bekijk de webcam van het skigebied','Zet drie nummers in jullie autoplaylist','Kies samen één gerecht dat op moet','Zoek de Harakiri op, de steilste piste van Mayrhofen','Bekijk een webcam van de Hintertuxer Gletscher'];
+const DARES=['Zit 60 seconden tegen de muur','Stuur je maatje het beste après-skinummer','Doe 30 squats terwijl de koffie loopt','Zoek je goggle en stuur een selfie','Poets je tanden op één been','Kies het lied voor de eerste lift','Neem vandaag overal de trap','Zoek uit wat een Germknödel is','Doe 20 uitvalspassen door de gang','Voorspel wie als eerste valt','Loop 5 minuten rond in je snowboardboots, of in je dikste sokken','Stuur een foto van je foutste wintermuts','Hou 45 seconden een plank vol','Zoek op de pistekaart je eerste zwarte piste','Spring 30 keer een halve draai, om en om','Oefen je indy grab vanaf de bank','Maak warme chocolademelk, met slagroom','Zoek je oudste wintersportfoto op','Doe 25 kuitheffingen op de trap','Spreek af wie de eerste ronde betaalt','Zit 90 seconden tegen de muur','Bekijk de webcam van het skigebied','Zet drie nummers in jullie autoplaylist','Kies samen één gerecht dat op moet','Zoek de Harakiri op, de steilste piste van Mayrhofen','Bekijk een webcam van de Hintertuxer Gletscher','Zoek uit hoe je in het Tirools een halve liter bestelt'];
 const dare=()=>DARES[today()%DARES.length];
 let done=load('done',[]);
 function drawDare(){
@@ -325,12 +407,13 @@ function draw(){
 }
 let last=0,acc=0;
 function loop(t){
+  if($('game').hidden){raf=0;return} // pauze zolang een ander scherm open is
   acc+=Math.min(.1,(t-last)/1e3);last=t;
   // Vaste tijdstap, zodat het spel op elke telefoon even snel is
   while(acc>=1/120){acc-=1/120;if(step(1/120))return end()}
   draw();raf=requestAnimationFrame(loop)}
 function end(){
-  const p=pts();draw();S.on=false;
+  const p=pts();draw();S.on=false;raf=0;
   const rec=p>(scores.day===S.day?scores.top:0);
   scores={best:Math.max(scores.best,p),day:S.day,top:Math.max(p,scores.day===S.day?scores.top:0)};save('scores',scores);showScores();
   $('oh').textContent=p+' punten';$('op').textContent=(rec?'Je beste run van vandaag. ':'')+`${S.gates} ${S.gates===1?'poortje':'poortjes'} geraakt, toen kwam de boom.`;
@@ -343,9 +426,21 @@ const held=new Set(),dir=()=>S.keys=(held.has('ArrowRight')?1:0)-(held.has('Arro
 addEventListener('keydown',e=>{if(S.on&&/^Arrow/.test(e.key)){e.preventDefault();S.tx=null;held.add(e.key);dir()}});
 addEventListener('keyup',e=>{held.delete(e.key);dir()});addEventListener('blur',()=>{held.clear();dir()});
 $('brag').onclick=e=>{const p=scores.day===today()?scores.top:0;copy(e.currentTarget,(p?`Ik haalde ${p} punten op de piste van vandaag. Ga er maar aan staan! 🏂`:'Wie wint de piste van vandaag? Jij begint. 🏂')+link())};
-const ro=new ResizeObserver(()=>{const w=Math.round(cv.clientWidth*Math.min(2,devicePixelRatio||1));cv.width=w;cv.height=w*H/W;draw()});
+const ro=new ResizeObserver(()=>{if(!cv.clientWidth)return;const w=Math.round(cv.clientWidth*Math.min(2,devicePixelRatio||1));cv.width=w;cv.height=w*H/W;draw()});
+
+// ---- Schermen
+const TABS=[['aftellen','Aftellen','M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18'],['sneeuw','Sneeuw','M12 2v20M3.5 7l17 10M20.5 7l-17 10M9 3.5l3 3 3-3M9 20.5l3-3 3 3'],['reis','Reis','M5 16V11l2-5h10l2 5v5M3 11h18v6H3zM6 17v3M18 17v3M7 14h1M16 14h1'],['spel','Spel','M4 20c6 0 3-7 8-7s2-7 8-7M6 4v7M6 4l5 2-5 2'],['inpakken','Inpakken','M5 8h14v13H5zM9 8V5a3 3 0 0 1 6 0v3M5 14h14']];
+$('tabs').innerHTML=TABS.map(([k,n,d])=>`<a href="#${k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${n}</a>`).join('');
+function show(){
+  const h=location.hash.slice(1),v=TABS.some(t=>t[0]===h)?h:'aftellen';
+  document.querySelectorAll('section[data-v]').forEach(x=>x.hidden=x.dataset.v!==v);
+  document.querySelectorAll('#tabs a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  scrollTo(0,0);hero();
+  if(v==='spel'&&S.on&&!raf){last=performance.now();acc=0;raf=requestAnimationFrame(loop)}
+}
+addEventListener('hashchange',show);
 
 // ---- Start, en ververs na middernacht
-fresh();S.s=60;fill();hero();drawWx();getWx();drawDare();drawPack();showScores();ro.observe($('box'));
+fresh();S.s=60;fill();show();drawWx();getWx();drawRoute();if(trip.from&&!route)calc();drawDare();drawPack();showScores();ro.observe($('box'));
 let day=today();setInterval(()=>{if(day!==today()){day=today();hero();drawWx();drawDare();showScores()}getWx()},6e4);
 }</script></body></html>
